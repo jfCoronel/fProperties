@@ -29,14 +29,8 @@ import formatear from '../util/formatear';
 import ConfiguracionFluidos from './ConfiguracionFluidos';
 import { columnaDiagrama } from './columnaDiagrama';
 import { TooltipAccion, TooltipInfo } from './Ayudas';
+import { claveFase } from '../util/fase';
 
-// fluidos.js guarda la fase como texto fijo en español; se traduce al mostrarla
-const CLAVES_FASE = {
-  "Líquido": "fase_liquido",
-  "Vapor": "fase_vapor",
-  "Bifásico": "fase_bifasico",
-  "Desconocido": "fase_desconocida"
-};
 
 
 // Componente DragHandle que se renderiza en cada fila
@@ -219,7 +213,8 @@ const TablaFluidos = () => {
       key: fluido.id.get(),
       nombre: fluido.nombre.get(),
       fluido: fluido.fluido.get(),
-      fase: CLAVES_FASE[fase] ? getTextoUI(CLAVES_FASE[fase]) : fase,
+      // fluidos.js guarda la fase como texto fijo en español; se traduce al mostrarla
+      fase: claveFase(fase, fluido.X.get()) ? getTextoUI(claveFase(fase, fluido.X.get())) : fase,
       temperatura: formatear(fluido.T.get(), nCifras.get()),
       presion: formatear(fluido.P.get(), nCifras.get())
     }

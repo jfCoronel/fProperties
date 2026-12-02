@@ -261,6 +261,8 @@
     "fase_liquido": "Líquido",
     "fase_vapor": "Vapor",
     "fase_bifasico": "Bifásico",
+    "fase_liquido_saturado": "Líquido saturado",
+    "fase_vapor_saturado": "Vapor saturado",
     "fase_desconocida": "Desconocido",
     "error_coolprop_no_listo": "La biblioteca de propiedades no terminó de cargar",
 

@@ -62,6 +62,14 @@ describe('ejemplos con nombre', () => {
     expect(mezcla.T).toBeCloseTo(28.02, 1);
   });
 
+  it('steam-throttling-flash da el recalentamiento y el título del artículo', () => {
+    aplicarProblema(getEjemplo('steam-throttling-flash'));
+    const estados = listaFluidos.get({ noproxy: true });
+    const estado = (nombre) => estados.find((e) => e.nombre === nombre);
+    expect(estado('2').T).toBeCloseTo(157.4, 1);
+    expect(estado('4').X).toBeCloseTo(9.295, 2);
+  });
+
   it('aplicar un ejemplo no altera el empaquetado', () => {
     const antes = JSON.stringify(EJEMPLOS['r134a-cycle']);
     aplicarProblema(getEjemplo('r134a-cycle'));

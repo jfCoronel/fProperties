@@ -261,6 +261,8 @@
     "fase_liquido": "Liquid",
     "fase_vapor": "Vapour",
     "fase_bifasico": "Two-phase",
+    "fase_liquido_saturado": "Saturated liquid",
+    "fase_vapor_saturado": "Saturated vapour",
     "fase_desconocida": "Unknown",
     "error_coolprop_no_listo": "The property library did not finish loading",
 

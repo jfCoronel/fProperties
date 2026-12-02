@@ -1,6 +1,6 @@
 # fProperties — documentación
 
-Estado del proyecto en la **versión 2.8.2**.
+Estado del proyecto en la **versión 2.8.3**.
 
 fProperties es una calculadora tabular de propiedades de fluidos y de aire húmedo que
 funciona entera en el navegador. La física la resuelve **CoolProp 6.4.1** compilado a
@@ -19,7 +19,7 @@ psicrométrico),
 | Gráficas | Chart.js 4 con react-chartjs-2, y chartjs-plugin-zoom para el encuadre; Plotly (bundle gl3d) para el diagrama 3D, cargado solo al abrirlo |
 | Física | CoolProp 6.4.1 (WebAssembly) |
 | Construcción | Vite 5 + vite-plugin-pwa |
-| Tests | Vitest (241 tests contra CoolProp real) |
+| Tests | Vitest (245 tests contra CoolProp real) |
 | Idiomas | Español e inglés |
 
 Índice:
@@ -578,6 +578,7 @@ mejor uno nuevo con otro nombre.
 | `r134a-cycle` | Ciclo frigorífico de R-134a (−10/40 ºC, η_s = 0,75), COP 3,022 |
 | `r134a-student-errors` | El mismo ciclo entregado con dos errores: el compresor reduce la entropía y la laminación no conserva h |
 | `ahu-mixing-coil` | Mezcla 30/70 de exterior y retorno y batería de frío con SHR, ADP y factor de by-pass |
+| `steam-throttling-flash` | Servicios de vapor: laminación de vapor saturado de 10 a 3 bar (sale a 157,4 ºC, recalentado) y revaporizado de condensado de 10 bar a 3 bar (título 9,3 %) |
 
 Los tres están en inglés (`idioma: "en"`): son los del artículo sobre la enseñanza de las
 propiedades de fluidos. El idioma del enlace se aplica al abrirlo, como en un permalink.
@@ -646,6 +647,7 @@ mismas claves en los dos ficheros.
 | `propFluidos/fluidos.js` | La envoltura de CoolProp para fluidos puros. Traduce los nombres españoles a los de CoolProp (121 fluidos), convierte unidades (ºC↔K, kPa↔Pa, kJ/kg↔J/kg), aplica el desplazamiento de la **referencia de h y s** elegida (memorizado por fluido y referencia; `setReferenciaHS`, `convertirReferencia`, `tieneReferencia`), y devuelve `NaN` cuando el estado no es resoluble. `getPropFluido()` da una propiedad; `getObjetoFluido()` devuelve el estado completo. `esperarCoolprop()` espera a que el binario esté instanciado. |
 | `propFluidos/aires.js` | Lo mismo para el aire húmedo, sobre `HAPropsSI`. Traduce entre altitud y presión con el modelo de atmósfera estándar. |
 | `util/formatear.js` | Formato de un número a un número dado de cifras significativas. |
+| `util/fase.js` | La clave de texto de la fase de un estado. Un bifásico con título 0 o 100 % (con una tolerancia de 1e-6) se nombra *líquido saturado* o *vapor saturado*: el estado está justo en la campana y llamarlo bifásico confundía. Desde la 2.8.3. |
 
 Las dos listas de estados son arrays hookstate de objetos planos con **todas las propiedades
 ya calculadas**, más las entradas que los definen y un identificador estable:
@@ -847,11 +849,12 @@ tres empujones, todos confinados y documentados en `src/test/setupCoolprop.js`: 
 `public/` y esperar a la instanciación asíncrona. Todo test que use CoolProp llama a
 `esperarCoolprop(Module)` en su `beforeAll`.
 
-**241 tests en 18 ficheros:**
+**245 tests en 19 ficheros:**
 
 | Fichero | Tests | Qué fija |
 |---|---:|---|
-| `permalink/ejemplos.test.js` | 6 | Los ejemplos con nombre: que todos pasan la normalización enteros, que un nombre desconocido da error traducible y que cada uno sigue dando lo que se ha publicado (COP 3,022, los dos avisos, la mezcla a 28 ºC). |
+| `permalink/ejemplos.test.js` | 7 | Los ejemplos con nombre: que todos pasan la normalización enteros, que un nombre desconocido da error traducible y que cada uno sigue dando lo que se ha publicado (COP 3,022, los dos avisos, la mezcla a 28 ºC, los 157,4 ºC y el título del 9,3 % del de vapor). |
+| `util/fase.test.js` | 3 | El nombre de la fase: líquido y vapor saturados con título 0 y 100, un bifásico intermedio, las otras fases y una desconocida. |
 | `textosUI.test.js` | 2 | La carga de los textos: que baja `textosCargados` mientras llegan aunque ya estuviera en true —la señal que repinta la interfaz, sin la cual un permalink en otro idioma no se traducía— y que descarta la respuesta de un idioma ya abandonado. |
 | `propFluidos/coolprop.entorno.test.js` | 3 | Que CoolProp arranca en Node y que un estado irresoluble devuelve `NaN`. Es la sonda de la que depende todo lo demás. |
 | `procesos/proceso.test.js` | 53 | El motor: contrato de la tabla de definiciones, tolerancias, avisos de cada tipo, errores estructurales, columnas de resultado y sus signos, trazado de la curva, cálculo del estado destino y orden de propagación. Compresión y expansión se comprueban en espejo, incluido que cada una recupera el rendimiento con el que se construyó su estado destino, y que la expansión dibuja su ideal *2s* a la entropía de entrada. |
